@@ -73,9 +73,6 @@
       padding: 0;
     }
     @media (max-width: 768px) {
-      nav ul {
-        flex-direction: column;
-      }
       .products-grid {
         grid-template-columns: 1fr;
       }
@@ -89,16 +86,26 @@
         <h1 class="text-2xl font-bold text-pink-600">Eunice Exclusiva</h1>
         <p class="text-sm text-gray-600">“Donde la moda cobra vida”</p>
       </div>
-      <nav>
-        <ul class="flex space-x-4">
-          <li><button class="category-btn hover:text-pink-600" data-category="all">Todas</button></li>
-          <li><button class="category-btn hover:text-pink-600" data-category="mujer">Ropa para Mujer</button></li>
-          <li><button class="category-btn hover:text-pink-600" data-category="ninos">Ropa para Niños</button></li>
-          <li><button class="category-btn hover:text-pink-600" data-category="hombre">Ropa para Hombre</button></li>
-          <li><button class="category-btn hover:text-pink-600" data-category="accesorios">Accesorios</button></li>
-          <li><button class="category-btn hover:text-pink-600" data-category="hogar">Hogar y Textiles</button></li>
-          <li><button class="category-btn hover:text-pink-600" data-category="ofertas">Ofertas y Promociones</button></li>
-        </ul>
+      <nav class="relative">
+        <div class="relative inline-block text-left">
+          <button id="dropdown-btn" class="inline-flex justify-center w-full rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none">
+            Categorías
+            <svg class="-mr-1 ml-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="dropdown-menu" class="hidden origin-top-right absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
+            <div class="py-1">
+              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-100 category-link" data-category="all">Todas</a>
+              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-100 category-link" data-category="mujer">Ropa para Mujer</a>
+              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-100 category-link" data-category="ninos">Ropa para Niños</a>
+              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-100 category-link" data-category="hombre">Ropa para Hombre</a>
+              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-100 category-link" data-category="accesorios">Accesorios</a>
+              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-100 category-link" data-category="hogar">Hogar y Textiles</a>
+              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-100 category-link" data-category="ofertas">Ofertas y Promociones</a>
+            </div>
+          </div>
+        </div>
       </nav>
       <button id="admin-btn" class="bg-pink-600 text-white px-4 py-2 rounded hover:bg-pink-700">Admin</button>
     </div>
@@ -162,7 +169,6 @@
     let products = [];
     let isAdmin = false;
 
-    // Carga segura de productos
     try {
       products = JSON.parse(localStorage.getItem('products')) || [
         {
@@ -295,8 +301,27 @@
       }
     };
 
-    document.querySelectorAll('.category-btn').forEach(btn => {
-      btn.addEventListener('click', () => renderProducts(btn.dataset.category));
+    // Dropdown de categorías
+    const dropdownBtn = document.getElementById('dropdown-btn');
+    const dropdownMenu = document.getElementById('dropdown-menu');
+
+    dropdownBtn.addEventListener('click', () => {
+      dropdownMenu.classList.toggle('hidden');
+    });
+
+    window.addEventListener('click', e => {
+      if (!dropdownBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
+        dropdownMenu.classList.add('hidden');
+      }
+    });
+
+    document.querySelectorAll('.category-link').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const category = link.dataset.category;
+        renderProducts(category);
+        dropdownMenu.classList.add('hidden');
+      });
     });
 
     document.getElementById('admin-btn').addEventListener('click', () => {
@@ -368,30 +393,18 @@
       }
       const reader = new FileReader();
       reader.onload = event => {
-        const imageUrl = event.target.result;
-        const newProduct = {
-          id: Date.now(),
-          name,
-          category,
-          description,
-          price,
-          image: imageUrl
-        };
-        products.push(newProduct);
+        const image = event.target.result;
+        const id = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+        products.push({ id, name, category, description, price, image });
         saveProducts();
         renderProducts();
         renderAdminProducts();
-        e.target.reset();
+        document.getElementById('product-form').reset();
         document.getElementById('image-preview').style.display = 'none';
-        alert('Producto agregado exitosamente.');
+        alert('Producto agregado correctamente.');
       };
       reader.readAsDataURL(file);
     });
-
-    if (isAdmin) {
-      document.getElementById('admin-panel').style.display = 'block';
-      renderAdminProducts();
-    }
 
     renderProducts();
   </script>
